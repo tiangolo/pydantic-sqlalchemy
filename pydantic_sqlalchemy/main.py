@@ -1,4 +1,4 @@
-from typing import Container, Optional, Type
+from typing import Container, Union, Optional, Type
 
 from pydantic import BaseConfig, BaseModel, create_model
 from sqlalchemy.inspection import inspect
@@ -6,11 +6,14 @@ from sqlalchemy.orm.properties import ColumnProperty
 
 
 class OrmConfig(BaseConfig):
-    orm_mode = True
+    from_attributes = True
 
 
 def sqlalchemy_to_pydantic(
-    db_model: Type, *, config: Type = OrmConfig, exclude: Container[str] = []
+        db_model: Type, *,
+        config: Type = OrmConfig,
+        exclude: Union[Container[str], None] = None,
+        include: Union[Container[str], None] = None
 ) -> Type[BaseModel]:
     mapper = inspect(db_model)
     fields = {}
@@ -18,7 +21,9 @@ def sqlalchemy_to_pydantic(
         if isinstance(attr, ColumnProperty):
             if attr.columns:
                 name = attr.key
-                if name in exclude:
+                if exclude is not None and name in exclude:
+                    continue
+                if include is not None and name not in include:
                     continue
                 column = attr.columns[0]
                 python_type: Optional[type] = None
@@ -27,6 +32,8 @@ def sqlalchemy_to_pydantic(
                         python_type = column.type.impl.python_type
                 elif hasattr(column.type, "python_type"):
                     python_type = column.type.python_type
+                if column.nullable:
+                    python_type = Union[python_type, None]
                 assert python_type, f"Could not infer python_type for {column}"
                 default = None
                 if column.default is None and not column.nullable:
