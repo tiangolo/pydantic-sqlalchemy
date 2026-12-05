@@ -64,9 +64,10 @@ jobs:
       - name: Store coverage files
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: coverage-${{ matrix.python-version }}
+          name: coverage-data-${{ matrix.python-version }}
           path: coverage
           include-hidden-files: true
+          overwrite: true
   coverage-combine:
     permissions:
       actions: read
@@ -92,20 +93,37 @@ jobs:
       - name: Get coverage files
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          pattern: coverage-*
+          pattern: coverage-data-*
           path: coverage
           merge-multiple: true
       - run: uv pip install -r requirements-tests.txt
       - run: ls -la coverage
       - run: coverage combine coverage
-      - run: coverage report
-      - run: coverage html --title "Coverage for ${{ github.sha }}"
+      - name: Generate coverage reports
+        run: |
+          coverage html --fail-under=0 --title "Coverage for $GITHUB_SHA"
+          total=$(coverage report --format=total --precision=2 --fail-under=0)
+          printf '{"coverage": %s}\n' "$total" > summary.json
       - name: Store coverage HTML
+        id: coverage-html
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: coverage-html
           path: htmlcov
-          include-hidden-files: true
+          if-no-files-found: error
+          overwrite: true
+      - name: Store coverage summary
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: coverage-summary
+          path: summary.json
+          if-no-files-found: error
+          overwrite: true
+      - name: Link to the coverage report
+        env:
+          ARTIFACT_ID: ${{ steps.coverage-html.outputs.artifact-id }}
+        run: echo "[Coverage report](https://artifact-viewer.fastapicloud.dev/artifacts/$GITHUB_REPOSITORY/$ARTIFACT_ID/)" >> "$GITHUB_STEP_SUMMARY"
+      - run: coverage report --precision=2 --fail-under=95
   # https://github.com/marketplace/actions/alls-green#why
   alls-green: # This job does nothing and is only used for the branch protection
     if: always()
