@@ -3,8 +3,8 @@
 <a href="https://github.com/tiangolo/pydantic-sqlalchemy/actions?query=workflow%3ATest" target="_blank">
     <img src="https://github.com/tiangolo/pydantic-sqlalchemy/workflows/Test/badge.svg" alt="Test">
 </a>
-<a href="https://codecov.io/gh/tiangolo/pydantic-sqlalchemy" target="_blank">
-    <img src="https://img.shields.io/codecov/c/github/tiangolo/pydantic-sqlalchemy?color=%2334D058" alt="Coverage">
+<a href="https://artifact-viewer.fastapicloud.dev/latest/tiangolo/pydantic-sqlalchemy/test.yml/coverage-html/" target="_blank">
+    <img src="https://img.shields.io/badge/dynamic/json?url=https://artifact-viewer.fastapicloud.dev/latest/tiangolo/pydantic-sqlalchemy/test.yml/coverage-summary/summary.json&amp;query=$.coverage&amp;label=coverage&amp;suffix=%25&amp;color=%2334D058" alt="Coverage">
 </a>
 <a href="https://pypi.org/project/pydantic-sqlalchemy" target="_blank">
     <img src="https://img.shields.io/pypi/v/pydantic-sqlalchemy?color=%2334D058&label=pypi%20package" alt="Package version">
