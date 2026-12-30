@@ -12,6 +12,7 @@
 
 ### Internal
 
+* ⬆ Bump the github-actions group across 1 directory with 2 updates. PR [#281](https://github.com/tiangolo/pydantic-sqlalchemy/pull/281) by [@dependabot[bot]](https://github.com/apps/dependabot).
 * 🔧 Publish coverage reports with Artifact Viewer. PR [#283](https://github.com/tiangolo/pydantic-sqlalchemy/pull/283) by [@tiangolo](https://github.com/tiangolo).
 * ⬆ Bump the github-actions group across 1 directory with 3 updates. PR [#277](https://github.com/tiangolo/pydantic-sqlalchemy/pull/277) by [@dependabot[bot]](https://github.com/apps/dependabot).
 * 👷 Migrate automatic labels to Latest Changes. PR [#270](https://github.com/tiangolo/pydantic-sqlalchemy/pull/270) by [@tiangolo](https://github.com/tiangolo).
