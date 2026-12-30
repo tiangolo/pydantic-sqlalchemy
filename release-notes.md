@@ -12,6 +12,7 @@
 
 ### Internal
 
+* ⬆ Update pre-commit requirement from <5.0.0,>=4.6.0 to >=4.6.2,<5.0.0. PR [#274](https://github.com/tiangolo/pydantic-sqlalchemy/pull/274) by [@dependabot[bot]](https://github.com/apps/dependabot).
 * ⬆ Bump ruff from 0.11.13 to 0.16.3. PR [#275](https://github.com/tiangolo/pydantic-sqlalchemy/pull/275) by [@dependabot[bot]](https://github.com/apps/dependabot).
 * ⬆ Bump the github-actions group across 1 directory with 2 updates. PR [#281](https://github.com/tiangolo/pydantic-sqlalchemy/pull/281) by [@dependabot[bot]](https://github.com/apps/dependabot).
 * 🔧 Publish coverage reports with Artifact Viewer. PR [#283](https://github.com/tiangolo/pydantic-sqlalchemy/pull/283) by [@tiangolo](https://github.com/tiangolo).
