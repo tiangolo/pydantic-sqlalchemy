@@ -4,6 +4,7 @@
 
 ### Upgrades
 
+* ⬆ Update sqlalchemy requirement from <2.0.0,>=1.3.16 to >=1.3.16,<3.0.0. PR [#245](https://github.com/tiangolo/pydantic-sqlalchemy/pull/245) by [@dependabot[bot]](https://github.com/apps/dependabot).
 * ⬆️ Use latest-known uv and upgrade GitHub Actions. PR [#280](https://github.com/tiangolo/pydantic-sqlalchemy/pull/280) by [@dependabot[bot]](https://github.com/apps/dependabot).
 
 ### Docs
