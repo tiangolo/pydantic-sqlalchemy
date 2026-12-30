@@ -1,13 +1,9 @@
 name: Test
-
 on:
   push:
     branches:
       - master
   pull_request:
-    types:
-      - opened
-      - synchronize
   workflow_dispatch:
     inputs:
       debug_enabled:
@@ -17,12 +13,13 @@ on:
   # schedule:
   #   # cron every week on monday
   #   - cron: "0 1 * * 1"
-
+permissions: {}
 env:
   UV_SYSTEM_PYTHON: 1
-
 jobs:
   test:
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -32,24 +29,25 @@ jobs:
           - "3.12"
           - "3.13"
       fail-fast: false
-    
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Set up Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
       - name: Setup uv
-        uses: astral-sh/setup-uv@v7
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
-          version: "0.4.15"
+          version: "latest-known"
           enable-cache: true
           cache-dependency-glob: |
             requirements**.txt
             pyproject.toml
       # Allow debugging with tmate
       - name: Setup tmate session
-        uses: mxschmitt/action-tmate@v3
+        uses: mxschmitt/action-tmate@35b54afac29c97fb54faba5b513f8fbd1882f113 # v3
         if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.debug_enabled == 'true' }}
         with:
           limit-access-to-actor: true
@@ -64,55 +62,77 @@ jobs:
           COVERAGE_FILE: coverage/.coverage.${{ runner.os }}-py${{ matrix.python-version }}
           CONTEXT: ${{ runner.os }}-py${{ matrix.python-version }}
       - name: Store coverage files
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: coverage-${{ matrix.python-version }}
+          name: coverage-data-${{ matrix.python-version }}
           path: coverage
           include-hidden-files: true
-
+          overwrite: true
   coverage-combine:
+    permissions:
+      actions: read
+      contents: read
     needs:
       - test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - name: Setup uv
-        uses: astral-sh/setup-uv@v7
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
-          version: "0.4.15"
+          version: "latest-known"
           enable-cache: true
           cache-dependency-glob: |
             requirements**.txt
             pyproject.toml
       - name: Get coverage files
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          pattern: coverage-*
+          pattern: coverage-data-*
           path: coverage
           merge-multiple: true
       - run: uv pip install -r requirements-tests.txt
       - run: ls -la coverage
       - run: coverage combine coverage
-      - run: coverage report
-      - run: coverage html --title "Coverage for ${{ github.sha }}"
+      - name: Generate coverage reports
+        run: |
+          coverage html --fail-under=0 --title "Coverage for $GITHUB_SHA"
+          total=$(coverage report --format=total --precision=2 --fail-under=0)
+          printf '{"coverage": %s}\n' "$total" > summary.json
       - name: Store coverage HTML
-        uses: actions/upload-artifact@v7
+        id: coverage-html
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: coverage-html
           path: htmlcov
-          include-hidden-files: true
-
+          if-no-files-found: error
+          overwrite: true
+      - name: Store coverage summary
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: coverage-summary
+          path: summary.json
+          if-no-files-found: error
+          overwrite: true
+      - name: Link to the coverage report
+        env:
+          ARTIFACT_ID: ${{ steps.coverage-html.outputs.artifact-id }}
+        run: echo "[Coverage report](https://artifact-viewer.fastapicloud.dev/artifacts/$GITHUB_REPOSITORY/$ARTIFACT_ID/)" >> "$GITHUB_STEP_SUMMARY"
+      - run: coverage report --precision=2 --fail-under=95
   # https://github.com/marketplace/actions/alls-green#why
-  alls-green:  # This job does nothing and is only used for the branch protection
+  alls-green: # This job does nothing and is only used for the branch protection
     if: always()
     needs:
       - coverage-combine
+      - test
     runs-on: ubuntu-latest
     steps:
       - name: Decide whether the needed jobs succeeded or failed
-        uses: re-actors/alls-green@release/v1
+        uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
         with:
           jobs: ${{ toJSON(needs) }}
